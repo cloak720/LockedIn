@@ -1,6 +1,6 @@
 import { AnimatePresence, LayoutGroup, MotionConfig, motion } from 'framer-motion';
 import { useEffect, useState } from 'react';
-import type { AssessmentResult } from './lib/assessment';
+import { LEVELS, type AssessmentResult } from './lib/assessment';
 import { buzz, dayKey, getState, lockNow, setState, useAppState, useLock } from './lib/store';
 import Assessment from './components/Assessment';
 import Coach from './components/Coach';
@@ -13,6 +13,7 @@ import PinLock from './components/PinLock';
 import RelapseFlow from './components/RelapseFlow';
 import Results from './components/Results';
 import Settings from './components/Settings';
+import Tour from './components/Tour';
 import { Icon, Overlay } from './components/ui';
 
 type Tab = 'home' | 'insights' | 'coach' | 'settings';
@@ -20,7 +21,7 @@ type Modal = null | 'panic' | 'relapse' | 'assess';
 
 const TABS: { id: Tab; ico: 'home' | 'radar' | 'coach' | 'settings'; label: string }[] = [
   { id: 'home', ico: 'home', label: 'Home' },
-  { id: 'insights', ico: 'radar', label: 'Radar' },
+  { id: 'insights', ico: 'radar', label: 'Progress' },
   { id: 'coach', ico: 'coach', label: 'Coach' },
   { id: 'settings', ico: 'settings', label: 'Settings' },
 ];
@@ -35,12 +36,18 @@ function Retake({ onClose }: { onClose: () => void }) {
       previous={prev}
       cta="Save & close"
       onContinue={() => {
-        setState((st) => ({ assessments: [...st.assessments, res] }));
+        setState((st) => ({
+          assessments: [...st.assessments, res],
+          // First test ever (skipped at sign-up): adopt its suggested goal unless they already picked one.
+          ...(st.profile && st.assessments.length === 0 && st.profile.goalDays === 90
+            ? { profile: { ...st.profile, goalDays: LEVELS[res.level].goalDays } }
+            : {}),
+        }));
         onClose();
       }}
     />
   ) : (
-    <Assessment onDone={setRes} onCancel={onClose} />
+    <Assessment onDone={setRes} onCancel={onClose} onExit={onClose} />
   );
 }
 
@@ -90,9 +97,15 @@ export default function App() {
 
   const onboarded = !!s.profile && !!s.streakStart;
   const today = dayKey();
+  const startTour = () => {
+    setTab('home');
+    setState({ tutorialSeen: false });
+  };
+  const showTour = onboarded && !s.tutorialSeen && modal === null && tab === 'home';
   const showAd =
     onboarded &&
     adReady &&
+    !showTour &&
     modal === null &&
     s.lastAdDay !== today &&
     s.profile !== null &&
@@ -105,22 +118,19 @@ export default function App() {
       ) : (
         <>
           <main className="app">
-            <AnimatePresence mode="wait">
-              <motion.div key={tab}>
-                {tab === 'home' && <Home onPanic={() => setModal('panic')} onRelapse={() => setModal('relapse')} />}
-                {tab === 'insights' && <Insights />}
-                {tab === 'coach' && <Coach goSettings={() => setTab('settings')} />}
-                {tab === 'settings' && <Settings onRetake={() => setModal('assess')} />}
-              </motion.div>
-            </AnimatePresence>
+            {tab === 'home' && <Home onPanic={() => setModal('panic')} onRelapse={() => setModal('relapse')} onHelp={startTour} />}
+            {tab === 'insights' && <Insights onAssess={() => setModal('assess')} />}
+            {tab === 'coach' && <Coach goSettings={() => setTab('settings')} />}
+            {tab === 'settings' && <Settings onRetake={() => setModal('assess')} onTour={startTour} />}
           </main>
 
           <LayoutGroup>
-            <nav className="tabbar">
+            <nav className="tabbar" data-tour="tabs" aria-label="Main">
               {TABS.map((t) => (
                 <motion.button
                   key={t.id}
                   className={`tab ${tab === t.id ? 'on' : ''}`}
+                  aria-current={tab === t.id ? 'page' : undefined}
                   whileTap={{ scale: 0.85 }}
                   onClick={() => {
                     buzz(8);
@@ -136,6 +146,8 @@ export default function App() {
               ))}
             </nav>
           </LayoutGroup>
+
+          {showTour && <Tour />}
 
           <AnimatePresence>
             {modal === 'panic' && (

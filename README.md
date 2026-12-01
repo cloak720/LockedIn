@@ -45,7 +45,7 @@ No account. No subscription. No paywall, ever. Your data lives on your device. O
 - **Assessment.** 21 questions across 7 dimensions plus cross-checks and an unscored safety screen.
   - Gives a 0–100 crisis score and a category: **Chad-Adjacent**, **Part-Time Gooner**, **Certified Gooner** or **Gooner Final Boss**.
   - Also gives a game plan and a goal.
-- **Send me to Horny Jail** (always one tap from Home): bonk-the-urge game, 4-7-8 breathing, a 10-minute urge-surfing timer, a push-up counter, "remember your why", and the coach.
+- **"I'm having an urge" (Horny Jail)**, always one tap from Home: bonk-the-urge game, 4-7-8 breathing, a 10-minute urge-surfing timer, a push-up counter, "remember your why", and the coach.
 - **Daily check-in**: a vibe check (*It's over → We're so back*), urge level and a note.
 - **Slip log**: six compassionate steps, ending in "We're so back".
 - **Pattern radar**: streak history, a weekday × hour heatmap, triggers, feelings and urge win rate.

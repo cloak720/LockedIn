@@ -62,18 +62,18 @@ export const PANIC_LINES = [
 
 /** Mood check-in scale: it's over → we're so back. */
 export const MOOD_SCALE = [
-  { label: "It's over", short: 'Over' },
-  { label: 'Cooked', short: 'Cooked' },
-  { label: 'Mid', short: 'Mid' },
-  { label: 'Locked in', short: 'Locked' },
-  { label: "We're so back", short: 'Back' },
+  { label: "It's over", short: "It's over", emoji: '😞' },
+  { label: 'Cooked', short: 'Cooked', emoji: '😕' },
+  { label: 'Mid', short: 'Mid', emoji: '😐' },
+  { label: 'Locked in', short: 'Locked in', emoji: '🙂' },
+  { label: "We're so back", short: 'So back', emoji: '😄' },
 ];
 
 export function urgeLabel(u: number) {
   if (u <= 2) return 'Calm as a koi';
   if (u <= 5) return 'Slightly sus';
   if (u <= 7) return 'Goblin mode loading…';
-  return 'Code red. Hit Horny Jail now.';
+  return 'Code red. Hit the urge button (Horny Jail) now.';
 }
 
 export function pick<T>(arr: T[], seed?: number): T {

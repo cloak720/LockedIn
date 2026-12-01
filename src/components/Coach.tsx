@@ -47,6 +47,7 @@ export default function Coach({ goSettings }: { goSettings: () => void }) {
   const usingCloud = (p === 'lockedin' && s.settings.aiConsent) || (p !== 'lockedin' && p !== 'offline' && !!s.settings.apiKeys[p]);
 
   useEffect(() => {
+    if (getState().chat.length === 0) return; // first visit: start at the top, not past the intro
     endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
   }, [s.chat.length, busy]);
 
@@ -87,11 +88,11 @@ export default function Coach({ goSettings }: { goSettings: () => void }) {
       <header className="page-head">
         <div>
           <h1>Coach</h1>
-          <p className="small mono muted">{status}</p>
+          <p className="small muted">{status}</p>
         </div>
         <div className="row">
           <Btn variant="ghost sm" onClick={goSettings}>
-            Options
+            Settings
           </Btn>
           {s.chat.length > 0 && (
             <Btn variant="ghost sm" onClick={() => confirm('Clear the whole chat?') && setState({ chat: [] })} aria-label="Clear chat">
@@ -124,7 +125,7 @@ export default function Coach({ goSettings }: { goSettings: () => void }) {
             <span />
           </div>
         )}
-        {notice && <p className="small mono muted center">{notice}</p>}
+        {notice && <p className="small muted center">{notice}</p>}
         {error && (
           <div className="banner red small">
             {error}

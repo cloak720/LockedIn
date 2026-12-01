@@ -4,10 +4,10 @@ import { buzz } from '../lib/store';
 import { RANKS } from '../lib/streak';
 
 export const pageAnim = {
-  initial: { opacity: 0, y: 14 },
+  initial: { opacity: 0, y: 8 },
   animate: { opacity: 1, y: 0 },
   exit: { opacity: 0, y: -10 },
-  transition: { type: 'spring', stiffness: 260, damping: 26 },
+  transition: { duration: 0.18 },
 } as const;
 
 export function Page({ children, className = '' }: { children: ReactNode; className?: string }) {
@@ -78,12 +78,11 @@ export function Stamp({ text, size = 64, stamp = false, rotate = -8 }: { text: s
   );
 }
 
-/** Section header: "01  TITLE ─────────── aside" */
-export function Sec({ no, title, aside }: { no: string; title: string; aside?: ReactNode }) {
+/** Section header: "Title ─────────── aside" */
+export function Sec({ title, aside }: { title: string; aside?: ReactNode }) {
   return (
     <div className="sec">
-      <span className="no">{no}</span>
-      <span>{title}</span>
+      <h3>{title}</h3>
       <span className="rule" />
       {aside && <span className="aside">{aside}</span>}
     </div>
@@ -92,13 +91,11 @@ export function Sec({ no, title, aside }: { no: string; title: string; aside?: R
 
 /** Collapsible settings-style section. Native <details>, so it's accessible and works without JS. */
 export function Fold({
-  no,
   title,
   hint,
   open = false,
   children,
 }: {
-  no: string;
   title: string;
   hint?: string;
   open?: boolean;
@@ -107,7 +104,6 @@ export function Fold({
   return (
     <details className="fold" open={open}>
       <summary>
-        <span className="no">{no}</span>
         <span className="t">{title}</span>
         {hint && <span className="hint">{hint}</span>}
         <span className="chev" aria-hidden="true" />
@@ -156,7 +152,7 @@ export function Icon({ name }: { name: 'home' | 'radar' | 'coach' | 'settings' }
 /** Gooner → Gigachad meter: 10 segments, current tier highlighted. */
 export function TierMeter({ tier }: { tier: number }) {
   return (
-    <div className="tier-meter" role="img" aria-label={`Tier ${tier} of ${RANKS.length - 1}: ${RANKS[tier].name}`}>
+    <div className="tier-meter" role="img" aria-label={`Level ${tier} of ${RANKS.length - 1}: ${RANKS[tier].name}`}>
       <span className="end">Gooner</span>
       <div className="segs">
         {RANKS.map((r) => (
@@ -184,7 +180,7 @@ export function TierLadder({ tier, days, compact = false }: { tier: number; days
         const state = r.tier < tier ? 'done' : r.tier === tier ? 'now' : 'locked';
         return (
           <li key={r.tier} className={state}>
-            <span className="t">T{r.tier}</span>
+            <span className="t">{r.tier}</span>
             <span className="nm">{r.name}</span>
             <span className="d">
               {state === 'now' ? 'You are here' : state === 'done' ? 'Cleared' : `${r.days - days > 0 ? `in ${Math.ceil(r.days - days)}d` : ''}`}

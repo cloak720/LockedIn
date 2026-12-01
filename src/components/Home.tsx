@@ -5,8 +5,8 @@ import { useNow } from '../lib/hooks';
 import { analyze } from '../lib/insights';
 import { DAILY_LINES, dailyPick, MOOD_SCALE, pick, urgeLabel } from '../lib/memes';
 import { buzz, dayKey, saveCheckIn, setState, useAppState } from '../lib/store';
-import { DAY, fmtDuration, nextRank, rankFor, recoveryRate, split, streakMs, totalCleanMs, type Rank } from '../lib/streak';
-import { Btn, Overlay, Page, Sec, Stamp, TierLadder, TierMeter } from './ui';
+import { DAY, fmtDuration, nextRank, RANKS, rankFor, split, streakMs, type Rank } from '../lib/streak';
+import { Btn, Overlay, Page, Sec, Stamp, TierMeter } from './ui';
 
 const AURA_LINES = ['+1000 aura', 'aura farming detected', 'mogging the sun', 'W', '+∞ aura', 'built different', 'locked in', 'gigachad energy'];
 
@@ -38,11 +38,13 @@ function Poster({ ms, badge }: { ms: number; badge?: string }) {
   return (
     <section className="card poster">
       <div className="poster-head">
-        <span className="badge shu">Tier {String(rank.tier).padStart(2, '0')} / 09</span>
+        <span className="badge shu">
+          Level {rank.tier} of {RANKS.length - 1}
+        </span>
         {badge && <span className="badge">{badge}</span>}
       </div>
 
-      <div className="poster-art">
+      <div className="poster-art" data-tour="streak">
         <motion.button className="sun" onClick={tapSun} animate={sun} aria-label="Tap the sun to farm aura">
           <AnimatePresence>
             {pops.map((p) => (
@@ -73,9 +75,9 @@ function Poster({ ms, badge }: { ms: number; badge?: string }) {
 
       <div className="poster-meta">
         <span>
-          {d === 1 ? 'Day' : 'Days'} + {String(h).padStart(2, '0')}:{String(m).padStart(2, '0')}:{String(s).padStart(2, '0')}
+          {d === 1 ? 'day' : 'days'} clean + {String(h).padStart(2, '0')}:{String(m).padStart(2, '0')}:{String(s).padStart(2, '0')}
         </span>
-        <span className="shu">{taps > 0 ? `Aura ${(taps * 1000).toLocaleString()}` : 'Tap the sun'}</span>
+        {taps > 0 && <span className="shu">Aura {(taps * 1000).toLocaleString()}</span>}
       </div>
 
       <h1 className="poster-title">{rank.name}</h1>
@@ -88,7 +90,7 @@ function Poster({ ms, badge }: { ms: number; badge?: string }) {
             Next: <b>{nxt.name}</b> in {fmtDuration(nxt.days * DAY - ms)}
           </>
         ) : (
-          'Max tier. Ascended. Nothing left to unlock but your potential.'
+          'Max level. Ascended. Nothing left to unlock but your potential.'
         )}
       </p>
     </section>
@@ -101,7 +103,7 @@ function Poster({ ms, badge }: { ms: number; badge?: string }) {
 function CheckInCard() {
   const s = useAppState();
   const today = s.checkins.find((c) => c.day === dayKey());
-  const [mood, setMood] = useState(3);
+  const [mood, setMood] = useState(0); // 0 = not picked yet
   const [urge, setUrge] = useState(3);
   const [note, setNote] = useState('');
   const [editing, setEditing] = useState(false);
@@ -110,8 +112,8 @@ function CheckInCard() {
 
   if (today && !editing) {
     return (
-      <motion.div className="card" animate={shake}>
-        <Sec no="01" title="Daily check-in" />
+      <motion.div className="card" animate={shake} data-tour="checkin">
+        <Sec title="Daily check-in" />
         <div className="checked">
           <Stamp text="Done" size={64} stamp={justStamped} />
           <div>
@@ -138,9 +140,9 @@ function CheckInCard() {
   }
 
   return (
-    <motion.div className="card" animate={shake}>
-      <Sec no="01" title="Daily check-in" />
-      <p className="lbl">Vibe check</p>
+    <motion.div className="card" animate={shake} data-tour="checkin">
+      <Sec title="Daily check-in" />
+      <p className="q">How are you feeling today?</p>
       <div className="mood-row" role="radiogroup" aria-label="Mood">
         {MOOD_SCALE.map((x, i) => (
           <motion.button
@@ -155,46 +157,45 @@ function CheckInCard() {
               setMood(i + 1);
             }}
           >
+            <span className="face" aria-hidden="true">
+              {x.emoji}
+            </span>
             {x.short}
           </motion.button>
         ))}
       </div>
-      <div className="mood-scale mono small">
-        <span>It's over</span>
-        <motion.b key={mood} initial={{ y: 6, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="shu">
-          {MOOD_SCALE[mood - 1].label}
-        </motion.b>
-        <span>So back</span>
-      </div>
-
-      <label className="lbl" style={{ marginTop: 18 }} htmlFor="urge">
-        Urge level {urge}/10 · <span className={urge >= 8 ? 'shu' : ''}>{urgeLabel(urge)}</span>
-      </label>
-      <input id="urge" type="range" min={0} max={10} value={urge} onChange={(e) => setUrge(+e.target.value)} />
-      <input
-        className="input"
-        style={{ marginTop: 12 }}
-        placeholder="Anything on your mind? (optional)"
-        aria-label="Note"
-        spellCheck={false}
-        autoComplete="off"
-        maxLength={500}
-        value={note}
-        onChange={(e) => setNote(e.target.value)}
-      />
-      <Btn
-        variant="primary block"
-        style={{ marginTop: 12 }}
-        onClick={() => {
-          saveCheckIn({ mood, urge, note: note.trim() });
-          setEditing(false);
-          setJustStamped(true);
-          buzz([30, 40, 80]);
-          void shake.start({ x: [0, -6, 6, -3, 0], y: [0, 3, 0], transition: { duration: 0.3, delay: 0.12 } });
-        }}
-      >
-        Stamp it
-      </Btn>
+      {mood > 0 && (
+        <>
+          <label className="lbl" style={{ marginTop: 18 }} htmlFor="urge">
+            How strong are your urges? {urge}/10 · <span className={urge >= 8 ? 'shu' : ''}>{urgeLabel(urge)}</span>
+          </label>
+          <input id="urge" type="range" min={0} max={10} value={urge} onChange={(e) => setUrge(+e.target.value)} />
+          <input
+            className="input"
+            style={{ marginTop: 12 }}
+            placeholder="Anything on your mind? (optional)"
+            aria-label="Note"
+            spellCheck={false}
+            autoComplete="off"
+            maxLength={500}
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+          />
+          <Btn
+            variant="primary block"
+            style={{ marginTop: 12 }}
+            onClick={() => {
+              saveCheckIn({ mood, urge, note: note.trim() });
+              setEditing(false);
+              setJustStamped(true);
+              buzz([30, 40, 80]);
+              void shake.start({ x: [0, -6, 6, -3, 0], y: [0, 3, 0], transition: { duration: 0.3, delay: 0.12 } });
+            }}
+          >
+            Save check-in
+          </Btn>
+        </>
+      )}
     </motion.div>
   );
 }
@@ -202,7 +203,7 @@ function CheckInCard() {
 /* ------------------------------------------------------------------ */
 /*  Page                                                               */
 /* ------------------------------------------------------------------ */
-export default function Home({ onPanic, onRelapse }: { onPanic: () => void; onRelapse: () => void }) {
+export default function Home({ onPanic, onRelapse, onHelp }: { onPanic: () => void; onRelapse: () => void; onHelp: () => void }) {
   const s = useAppState();
   const now = useNow(1000);
   const ms = streakMs(s, now);
@@ -223,8 +224,6 @@ export default function Home({ onPanic, onRelapse }: { onPanic: () => void; onRe
   }, [rank, s.milestonesSeen]);
 
   const date = new Date(now);
-  const dateStr = `${date.getFullYear()}.${String(date.getMonth() + 1).padStart(2, '0')}.${String(date.getDate()).padStart(2, '0')}`;
-  const weekday = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][date.getDay()];
 
   // No Nut November, for the culture.
   const nnn = useMemo(() => {
@@ -233,25 +232,23 @@ export default function Home({ onPanic, onRelapse }: { onPanic: () => void; onRe
     return { day: date.getDate(), undefeated: s.streakStart <= nov1 };
   }, [date.getMonth(), date.getDate(), s.streakStart]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const [showAllTiers, setShowAllTiers] = useState(false);
-
   return (
     <Page>
       <header className="topbar">
         <span className="brand">LockedIn</span>
-        <span className="mono small">
-          No.{String(days).padStart(4, '0')} · {dateStr} {weekday}
-        </span>
+        <Btn variant="ghost sm" onClick={onHelp}>
+          ? How it works
+        </Btn>
       </header>
 
       <div className="greet">
-        <p className="mono small muted">yo, {s.profile?.nickname}</p>
+        <p className="muted">Yo, {s.profile?.nickname}</p>
         <h2>{line}</h2>
       </div>
 
       {ins.dangerNow && (
         <motion.div className="strip red" initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }}>
-          <span className="mono small">Danger window</span>
+          <span className="small">Risky time for you</span>
           <span>{ins.dangerNow}</span>
         </motion.div>
       )}
@@ -259,11 +256,11 @@ export default function Home({ onPanic, onRelapse }: { onPanic: () => void; onRe
       <div className="grid2">
         <div className="col">
           {/* Emergency button first: it must be reachable the moment the app opens. */}
-          <motion.button className="jail" onClick={onPanic} whileTap={{ scale: 0.98 }} aria-label="Horny jail: get help with an urge right now">
+          <motion.button className="jail" data-tour="urge" onClick={onPanic} whileTap={{ scale: 0.98 }}>
             <Stamp text="Bonk" size={52} rotate={-6} />
             <span className="jail-text">
-              <b>Send me to horny jail</b>
-              <small>Tempted? Tap before you goon.</small>
+              <b>I'm having an urge</b>
+              <small>Tap for help. Off to horny jail.</small>
             </span>
             <motion.span animate={{ x: [0, 5, 0] }} transition={{ repeat: Infinity, duration: 1.4 }} className="arrow" aria-hidden="true">
               →
@@ -276,47 +273,10 @@ export default function Home({ onPanic, onRelapse }: { onPanic: () => void; onRe
         <div className="col">
           <CheckInCard />
 
-          <section className="section">
-            <Sec no="02" title="Stats" />
-            <div className="stat-grid">
-              <div className="stat">
-                <span>Best streak</span>
-                <b>{fmtDuration(Math.max(s.bestStreakMs, ms))}</b>
-              </div>
-              <div className="stat">
-                <span>Total clean</span>
-                <b>{fmtDuration(totalCleanMs(s, now))}</b>
-              </div>
-              <div className="stat">
-                <span>Days w/o relapse</span>
-                <b>{recoveryRate(s, now)}%</b>
-              </div>
-              <div className="stat">
-                <span>Urges bonked</span>
-                <b>{ins.urgesWon}</b>
-              </div>
-            </div>
-          </section>
-
-          <section className="section">
-            <Sec no="03" title="The ladder" aside={<span className="mono small muted">Gooner → Gigachad</span>} />
-            <TierLadder tier={rank.tier} days={ms / DAY} compact={!showAllTiers} />
-            <Btn variant="ghost sm" aria-expanded={showAllTiers} onClick={() => setShowAllTiers(!showAllTiers)}>
-              {showAllTiers ? 'Show less ↑' : 'See all 10 tiers ↓'}
-            </Btn>
-          </section>
-
-          {s.profile?.why && (
-            <section className="section">
-              <Sec no="04" title="Your why" />
-              <p className="why">“{s.profile.why}”</p>
-            </section>
-          )}
-
-          <button className="slip" onClick={onRelapse}>
+          <button className="slip" data-tour="slip" onClick={onRelapse}>
             <span>
-              <b>Fell off? Log a slip</b>
-              <small>Your total progress stays.</small>
+              <b>I slipped up</b>
+              <small>Log it, no shame. Your total progress stays.</small>
             </span>
             <span className="go-dot" aria-hidden="true">
               →
@@ -329,14 +289,14 @@ export default function Home({ onPanic, onRelapse }: { onPanic: () => void; onRe
         {rankUp && (
           <Overlay>
             <div className="card col center" style={{ alignItems: 'center', padding: 28 }}>
-              <span className="badge shu">Tier up</span>
+              <span className="badge shu">Level up</span>
               <motion.div
                 className="tierup-num"
                 initial={{ scale: 0.2, rotate: -20, opacity: 0 }}
                 animate={{ scale: 1, rotate: 0, opacity: 1 }}
                 transition={{ type: 'spring', stiffness: 180, damping: 11 }}
               >
-                T{rankUp.tier}
+                {rankUp.tier}
               </motion.div>
               <h1>{rankUp.name}</h1>
               <p className="muted">{rankUp.line}</p>

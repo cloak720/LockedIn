@@ -7,8 +7,8 @@
   --paper: #efe8da;
   --paper2: #e5dccb;
   --ink: #171513;
-  --muted: #6b6359;
-  --dim: #9a9183;
+  --muted: #5c554c;
+  --dim: #6e665b;
   --hair: rgba(23, 21, 19, 0.16);
   --shu: #d4372a; /* vermilion */
   --shu-soft: rgba(212, 55, 42, 0.14);
@@ -58,8 +58,8 @@
     --paper: #131110;
     --paper2: #1c1916;
     --ink: #ece4d4;
-    --muted: #a0968a;
-    --dim: #6f675d;
+    --muted: #b5ab9e;
+    --dim: #958c80;
     --hair: rgba(236, 228, 212, 0.16);
     --shu: #e2483a;
     --shu-soft: rgba(226, 72, 58, 0.18);
@@ -174,7 +174,7 @@ a {
   color: var(--dim);
 }
 .small {
-  font-size: 13px;
+  font-size: 14px;
 }
 .mono,
 .meta,
@@ -275,14 +275,14 @@ a {
   box-shadow: none;
 }
 
-/* section header: "01  TITLE ───────── aside" */
+/* section header: "Title ───────── aside" */
 .sec {
   display: flex;
   align-items: center;
   gap: 10px;
   margin-bottom: 16px;
   font-family: var(--f-mono);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   line-height: 1;
@@ -307,7 +307,7 @@ a {
   padding: 5px 10px;
   border: 1px solid var(--hair2);
   border-radius: 999px;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.2;
   white-space: nowrap;
 }
@@ -320,7 +320,7 @@ a {
 .lbl,
 label.lbl {
   display: block;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
   margin-bottom: 6px;
 }
@@ -610,10 +610,8 @@ input[type='checkbox'] {
   flex-direction: column;
   align-items: center;
   gap: 3px;
-  font-family: var(--f-mono);
-  font-size: 10px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-weight: 700;
+  font-size: 12px;
   color: var(--muted);
   position: relative;
 }
@@ -711,7 +709,7 @@ input[type='checkbox'] {
   display: grid;
   grid-template-columns: 34px repeat(6, minmax(0, 1fr));
   gap: 3px;
-  font-size: 10px;
+  font-size: 12px;
   font-family: var(--f-mono);
 }
 .heat .cell {
@@ -925,7 +923,7 @@ input[type='checkbox'] {
 }
 .tier-meter .end {
   font-family: var(--f-mono);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--muted);
@@ -984,7 +982,7 @@ input[type='checkbox'] {
 }
 .ladder .d {
   font-family: var(--f-mono);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--muted);
@@ -1044,7 +1042,7 @@ input[type='checkbox'] {
   display: block;
   margin-top: 4px;
   font-family: var(--f-mono);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   opacity: 0.75;
@@ -1070,15 +1068,19 @@ input[type='checkbox'] {
   gap: 6px;
 }
 .mood {
-  height: 52px;
+  min-height: 68px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
   padding: 0 2px;
   border: 1px solid var(--hair2);
   border-radius: var(--r-sm);
   background: var(--surface);
-  font-family: var(--f-display);
-  font-size: clamp(12px, 3.5vw, 15px);
-  text-transform: uppercase;
-  letter-spacing: 0;
+  font-size: 12.5px;
+  line-height: 1.15;
+  font-weight: 700;
   cursor: pointer;
   overflow: hidden;
   transition: background 0.12s, color 0.12s;
@@ -1129,7 +1131,7 @@ input[type='checkbox'] {
 }
 .stat span {
   font-family: var(--f-mono);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--muted);
@@ -1237,7 +1239,7 @@ input[type='checkbox'] {
 .fold > summary {
   list-style: none;
   display: grid;
-  grid-template-columns: 28px minmax(0, 1fr) auto 32px;
+  grid-template-columns: minmax(0, 1fr) auto 32px;
   align-items: center;
   gap: 10px;
   min-height: 64px;
@@ -1260,7 +1262,7 @@ input[type='checkbox'] {
 }
 .fold .hint {
   font-family: var(--f-mono);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--muted);
@@ -1270,6 +1272,7 @@ input[type='checkbox'] {
   max-width: 40vw;
 }
 .fold .chev {
+  grid-column: 3;
   position: relative;
   width: 32px;
   height: 32px;
@@ -1300,7 +1303,7 @@ input[type='checkbox'] {
   transform: rotate(0deg);
 }
 .fold-body {
-  padding: 4px 0 22px 38px;
+  padding: 4px 0 22px;
 }
 @media (max-width: 420px) {
   .fold-body {
@@ -1470,7 +1473,7 @@ input[type='checkbox'] {
   padding: 4px;
   text-align: center;
   font-family: var(--f-mono);
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.15;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -1570,4 +1573,79 @@ body.privacy-blur #root {
   .ticker > div {
     animation: none;
   }
+}
+
+/* ---------- Readability pass ---------- */
+.sec h3 {
+  color: var(--ink);
+}
+.topbar {
+  align-items: center;
+}
+.q {
+  font-size: 17px;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+.mood .face {
+  font-size: 24px;
+  line-height: 1;
+}
+.settings-tour {
+  max-width: 720px;
+}
+
+/* ---------- First-run tutorial ---------- */
+/* extra room so any target can scroll clear of the card */
+body.touring .app {
+  padding-bottom: 80vh;
+}
+.tour {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  overflow: hidden;
+  touch-action: none;
+}
+.tour-dim {
+  background: rgba(10, 9, 8, 0.72);
+}
+.tour-hole {
+  position: absolute;
+  border: 2px solid var(--shu);
+  border-radius: var(--r);
+  box-shadow: 0 0 0 9999px rgba(10, 9, 8, 0.72);
+  pointer-events: none;
+}
+.tour-pos {
+  position: absolute;
+  left: var(--gutter);
+  right: var(--gutter);
+  max-width: 420px;
+  margin: 0 auto;
+}
+.tour-pos.middle {
+  top: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+}
+.tour-card {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px;
+  background: var(--surface);
+  border: 1px solid var(--hair2);
+  border-radius: var(--r);
+  box-shadow: var(--shadow);
+  max-height: calc(100vh - 24px);
+  overflow-y: auto;
+  outline: none;
+}
+.tour-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 4px;
 }

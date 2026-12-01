@@ -83,6 +83,8 @@ export interface AppState {
   settings: Settings;
   lastAdDay: string | null;
   milestonesSeen: number[];
+  /** first-run tutorial finished or skipped */
+  tutorialSeen: boolean;
 }
 
 /* ------------------------------------------------------------------ */
@@ -110,6 +112,7 @@ export const defaultState = (): AppState => ({
   settings: { provider: 'lockedin', apiKeys: {}, models: {}, reduceMotion: false, aiConsent: false, autoLockSec: 60 },
   lastAdDay: null,
   milestonesSeen: [],
+  tutorialSeen: false,
 });
 
 const ls = {

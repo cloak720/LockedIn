@@ -213,7 +213,7 @@ export const DIM_INFO: Record<DimKey, { label: string; emoji: string; weight: nu
     label: 'Withdrawal',
     emoji: '06',
     weight: 0.1,
-    tip: 'Urges peak and fall within ~15–20 minutes. Use the Panic button and ride the wave instead of fighting it.',
+    tip: 'Urges peak and fall within ~15–20 minutes. Tap "I’m having an urge" and ride the wave instead of fighting it.',
   },
   impact: {
     label: 'Life impact',

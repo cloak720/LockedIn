@@ -261,7 +261,7 @@ export function offlineReply(input: string, s: AppState): string {
       '3. Put the phone in another room for 15 min.',
       'Urges peak and fade in ~15–20 minutes. You only need to outlast this one wave.',
       why ? `\nRemember why you started: "${why}"` : '',
-      '\nStill loud? Tap "Send me to horny jail" on Home for breathing, urge surfing and the bonk game.',
+      '\nStill loud? Tap "I’m having an urge" on Home for breathing, urge surfing and the bonk game.',
     ].join('\n');
   }
   if (has(t, ['relapse', 'relapsed', 'failed', 'messed up', 'i did it', 'broke', 'fapped', 'watched', 'slipped'])) {

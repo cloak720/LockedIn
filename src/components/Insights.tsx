@@ -4,8 +4,8 @@ import { LEVELS } from '../lib/assessment';
 import { analyze, BLOCKS, WEEKDAYS } from '../lib/insights';
 import { EMOTIONS, labelOf, TRIGGERS } from '../lib/memes';
 import { useAppState } from '../lib/store';
-import { DAY, fmtDuration, streakMs } from '../lib/streak';
-import { Bar, Card, Page, Sec } from './ui';
+import { DAY, fmtDuration, rankFor, recoveryRate, streakMs, totalCleanMs } from '../lib/streak';
+import { Bar, Btn, Card, Page, Sec, TierLadder } from './ui';
 
 function StreakHistory() {
   const s = useAppState();
@@ -33,8 +33,11 @@ function StreakHistory() {
   );
 }
 
-export default function Insights() {
+export default function Insights({ onAssess }: { onAssess: () => void }) {
   const s = useAppState();
+  const ms = streakMs(s);
+  const days = ms / DAY;
+  const [allTiers, setAllTiers] = useState(false);
   const ins = analyze(s);
   const [open, setOpen] = useState<string | null>(null);
   const maxT = ins.triggers[0]?.[1] ?? 1;
@@ -43,9 +46,63 @@ export default function Insights() {
   return (
     <Page>
       <div>
-        <h1>Pattern radar</h1>
-        <p className="muted">Know your enemy. The more honestly you log, the smarter this gets.</p>
+        <h1>Progress</h1>
+        <p className="muted">Your stats, your climb, and the patterns behind your urges.</p>
       </div>
+
+      {s.assessments.length === 0 && (
+        <div className="setting-row">
+          <div>
+            <b>Take the honest test</b>
+            <p className="small muted">21 quick taps, about 2 minutes. Shows where you stand and gives you a plan.</p>
+          </div>
+          <Btn variant="primary sm" onClick={onAssess}>
+            Start
+          </Btn>
+        </div>
+      )}
+
+      <div className="grid2">
+        <Card>
+          <Sec title="Stats" />
+          <div className="stat-grid">
+            <div className="stat">
+              <span>Best streak</span>
+              <b>{fmtDuration(Math.max(s.bestStreakMs, ms))}</b>
+            </div>
+            <div className="stat">
+              <span>Total clean time</span>
+              <b>{fmtDuration(totalCleanMs(s))}</b>
+            </div>
+            <div className="stat">
+              <span>Days without a slip</span>
+              <b>{recoveryRate(s)}%</b>
+            </div>
+            <div className="stat">
+              <span>Urges beaten</span>
+              <b>{ins.urgesWon}</b>
+            </div>
+          </div>
+        </Card>
+        <Card>
+          <div className="section">
+            <Sec title="The ladder" />
+            <TierLadder tier={rankFor(days).tier} days={days} compact={!allTiers} />
+            <Btn variant="ghost sm" aria-expanded={allTiers} onClick={() => setAllTiers(!allTiers)}>
+              {allTiers ? 'Show less ↑' : 'See all 10 levels ↓'}
+            </Btn>
+          </div>
+        </Card>
+      </div>
+
+      {s.profile?.why && (
+        <Card>
+          <Sec title="Your why" />
+          <p className="why">“{s.profile.why}”</p>
+        </Card>
+      )}
+
+      <h2>Pattern radar</h2>
 
       {ins.relapseCount === 0 && (
         <Card className="center col">
@@ -54,7 +111,7 @@ export default function Insights() {
           </div>
           <h3>No relapse data yet</h3>
           <p className="muted small">
-            Clean record so far. 🔥 If you ever slip, log it with "I slipped up" and this page will show your danger
+            Clean record so far. 🔥 If you ever slip, log it with "I slipped up" and this page will show your risky
             hours, top triggers and whether your streaks are getting longer.
           </p>
         </Card>
@@ -63,7 +120,7 @@ export default function Insights() {
       <div className="grid2">
         <div className="col" style={{ gap: 16 }}>
           <Card>
-            <Sec no="01" title="Streak history" />
+            <Sec title="Streak history" />
             <StreakHistory />
             <p className="small muted">
               {ins.trend === 'up' && '📈 Your streaks are getting longer. That is what recovery actually looks like.'}
@@ -80,7 +137,7 @@ export default function Insights() {
 
           {ins.relapseCount > 0 && (
             <Card>
-              <Sec no="02" title="Danger hours" />
+              <Sec title="Risky hours" />
               <div className="heat">
                 <span />
                 {BLOCKS.map((b) => (
@@ -121,7 +178,7 @@ export default function Insights() {
           )}
 
           <Card>
-            <Sec no="03" title="Urge battles" />
+            <Sec title="Urge battles" />
             <div className="row" style={{ gap: 8 }}>
               <div className="stat">
                 <b style={{ color: 'var(--mint)' }}>{ins.urgesWon}</b>
@@ -147,7 +204,7 @@ export default function Insights() {
         <div className="col" style={{ gap: 16 }}>
           {ins.triggers.length > 0 && (
             <Card>
-              <Sec no="04" title="Top triggers" />
+              <Sec title="Top triggers" />
               <div className="col" style={{ gap: 10 }}>
                 {ins.triggers.slice(0, 6).map(([t, n]) => (
                   <div key={t}>
@@ -164,7 +221,7 @@ export default function Insights() {
 
           {ins.emotions.length > 0 && (
             <Card>
-              <Sec no="05" title="Feelings before relapse" />
+              <Sec title="Feelings before relapse" />
               <div className="col" style={{ gap: 10 }}>
                 {ins.emotions.slice(0, 5).map(([t, n]) => (
                   <div key={t}>
@@ -181,7 +238,7 @@ export default function Insights() {
 
           {s.assessments.length > 0 && (
             <Card>
-              <Sec no="06" title="Assessment history" />
+              <Sec title="Assessment history" />
               <div className="col" style={{ gap: 8 }}>
                 {[...s.assessments].reverse().map((a) => (
                   <div key={a.at} className="list-item spread small">
@@ -200,7 +257,7 @@ export default function Insights() {
 
           {s.relapses.length > 0 && (
             <Card>
-              <Sec no="07" title="Relapse log" />
+              <Sec title="Relapse log" />
               <div className="col" style={{ gap: 8 }}>
                 {[...s.relapses].reverse().map((r) => (
                   <button

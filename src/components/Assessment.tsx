@@ -6,7 +6,18 @@ import { Bar, Btn } from './ui';
 
 const REACTIONS = ['noted 📝', 'real 💯', 'respect for the honesty 🫡', 'we move 🚶', 'say less 🤐', 'valid 👌'];
 
-export default function Assessment({ onDone, onCancel }: { onDone: (r: AssessmentResult) => void; onCancel?: () => void }) {
+export default function Assessment({
+  onDone,
+  onCancel,
+  onExit,
+  exitLabel = '✕ Close',
+}: {
+  onDone: (r: AssessmentResult) => void;
+  onCancel?: () => void;
+  /** leave from any question */
+  onExit?: () => void;
+  exitLabel?: string;
+}) {
   const [i, setI] = useState(0);
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [reaction, setReaction] = useState<string | null>(null);
@@ -35,8 +46,13 @@ export default function Assessment({ onDone, onCancel }: { onDone: (r: Assessmen
           ← Back
         </Btn>
         <span className="small muted">
-          {i + 1} / {QUESTIONS.length}
+          {i + 1} of {QUESTIONS.length}
         </span>
+        {onExit && (
+          <Btn variant="ghost sm" onClick={onExit}>
+            {exitLabel}
+          </Btn>
+        )}
       </div>
       <Bar value={((i + 1) / QUESTIONS.length) * 100} />
 

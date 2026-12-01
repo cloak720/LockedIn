@@ -89,7 +89,7 @@ export default function Results({
       </Card>
 
       <Card delay={0.1}>
-        <Sec no="01" title="Where it hits hardest" />
+        <Sec title="Where it hits hardest" />
         <div className="col" style={{ gap: 12 }}>
           {(Object.keys(DIM_INFO) as DimKey[])
             .sort((a, b) => result.dims[b] - result.dims[a])
@@ -111,7 +111,7 @@ export default function Results({
       </Card>
 
       <Card delay={0.2}>
-        <Sec no="02" title="Honesty check" aside={<span className="badge">{result.consistency}% consistent</span>} />
+        <Sec title="Honesty check" aside={<span className="badge">{result.consistency}% consistent</span>} />
         {result.flags.length === 0 ? (
           <p className="muted small" style={{ marginTop: 8 }}>
             Your answers lined up with each other. Respect. That honesty is the first real step.
@@ -132,7 +132,7 @@ export default function Results({
       </Card>
 
       <Card delay={0.3}>
-        <Sec no="03" title="Your game plan" />
+        <Sec title="Your game plan" />
         <div className="col" style={{ gap: 10 }}>
           <div className="list-item small">
             <b>Goal:</b> {lvl.goalDays}-day reboot, from wherever you are to Gigachad

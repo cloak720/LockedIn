@@ -1,7 +1,7 @@
 {
   "name": "lockedin",
   "private": true,
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "LockedIn - a free, private, local-first anti-porn / NoFap recovery companion.",
   "license": "MIT",
   "type": "module",

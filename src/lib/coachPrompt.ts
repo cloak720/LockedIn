@@ -81,7 +81,7 @@ export const PLAYBOOK = `Playbook (use these, adapt to the user's facts):
 - FLATLINE: low libido/mood in weeks 2-8 is common while the reward system recalibrates; it passes; prioritise sleep, sunlight, exercise.
 - ESCALATION to more extreme content is a sign of tolerance, not of who they are; a 60-90 day reboot lets it reset.
 - SOCIAL: an accountability buddy and honest check-ins double the odds.
-- App features to point to: Home (tier, daily check-in), "Send me to horny jail" (urge tools), "Fell off? Log a slip", Radar (danger hours, triggers).`;
+- App features to point to: Home (tier, daily check-in), "I'm having an urge" (horny jail: urge tools), "I slipped up", Progress (stats, danger hours, triggers).`;
 
 /** A few ideal replies, to anchor tone, length and structure. */
 export const EXAMPLES = `Examples of ideal replies:

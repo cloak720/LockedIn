@@ -340,7 +340,7 @@ function DataSettings() {
 }
 
 /* ------------------------------------------------------------------ */
-export default function Settings({ onRetake }: { onRetake: () => void }) {
+export default function Settings({ onRetake, onTour }: { onRetake: () => void; onTour: () => void }) {
   const s = useAppState();
   const lock = useLock();
   const setProfile = (patch: Partial<NonNullable<typeof s.profile>>) =>
@@ -352,16 +352,26 @@ export default function Settings({ onRetake }: { onRetake: () => void }) {
         <h1>Settings</h1>
       </header>
 
+      <div className="setting-row settings-tour">
+        <div>
+          <b>New here, or a bit lost?</b>
+          <p className="small muted">See what every button does in 30 seconds.</p>
+        </div>
+        <Btn variant="primary sm" onClick={onTour}>
+          Show tutorial
+        </Btn>
+      </div>
+
       <div className="folds">
-        <Fold no="01" title="AI coach" hint={PROVIDERS[s.settings.provider].name.replace(/ \(.*\)$/, '')} open>
+        <Fold title="AI coach" hint={PROVIDERS[s.settings.provider].name.replace(/ \(.*\)$/, '')}>
           <CoachSettings />
         </Fold>
 
-        <Fold no="02" title="Passcode & encryption" hint={lock.encrypted ? 'On' : 'Off'} open={!lock.encrypted}>
+        <Fold title="Passcode & encryption" hint={lock.encrypted ? 'On' : 'Off'}>
           <PasscodeSettings />
         </Fold>
 
-        <Fold no="03" title="Profile & goal" hint={`${s.profile?.goalDays ?? 90}-day goal`}>
+        <Fold title="Profile & goal" hint={`${s.profile?.goalDays ?? 90}-day goal`}>
           <div className="col">
             <div>
               <label className="lbl" htmlFor="nick">
@@ -387,24 +397,24 @@ export default function Settings({ onRetake }: { onRetake: () => void }) {
             </div>
             <div>
               <Btn variant="sm" onClick={onRetake}>
-                Retake the assessment
+                {s.assessments.length ? 'Retake the test' : 'Take the test'}
               </Btn>
             </div>
           </div>
         </Fold>
 
-        <Fold no="04" title="Backup & data">
+        <Fold title="Backup & data">
           <DataSettings />
         </Fold>
 
-        <Fold no="05" title="Display" hint={s.settings.reduceMotion ? 'Reduced motion' : undefined}>
+        <Fold title="Display" hint={s.settings.reduceMotion ? 'Reduced motion' : undefined}>
           <label className="row small" style={{ cursor: 'pointer' }}>
             <input type="checkbox" checked={s.settings.reduceMotion} onChange={(e) => setSettings({ reduceMotion: e.target.checked })} />
             Reduce animations
           </label>
         </Fold>
 
-        <Fold no="06" title="Help & privacy">
+        <Fold title="Help & privacy">
           <div className="col">
             <p className="small muted">
               Struggling with your mental health or feeling unsafe? Find a free helpline in your country. Groups like SMART
@@ -423,7 +433,7 @@ export default function Settings({ onRetake }: { onRetake: () => void }) {
         </Fold>
       </div>
 
-      <p className="small dim center mono">LockedIn v0.4 · free forever · open source</p>
+      <p className="small dim center mono">LockedIn v0.5 · free forever · open source</p>
     </Page>
   );
 }

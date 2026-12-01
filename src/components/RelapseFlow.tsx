@@ -15,7 +15,7 @@ const PLAN_IDEAS = [
   'Go for a walk when I feel bored',
   'Text a friend when I feel lonely',
   'No phone in the bathroom',
-  'Hit the panic button sooner',
+  'Tap the urge button sooner',
 ];
 
 function toLocalInput(t: number) {
@@ -51,6 +51,11 @@ export default function RelapseFlow({ onClose, onCoach }: { onClose: () => void;
   return (
     <div className="narrow col" style={{ gap: 16 }}>
       <div className="spread">
+        {idx > 0 && step !== 'done' && (
+          <Btn variant="ghost sm" onClick={() => setStep(STEPS[idx - 1])}>
+            ← Back
+          </Btn>
+        )}
         <span className="small muted">{step !== 'done' ? `Step ${idx + 1} of ${STEPS.length - 1}` : 'Respawned'}</span>
         {step !== 'done' && (
           <Btn variant="ghost sm" onClick={onClose}>
@@ -131,7 +136,7 @@ export default function RelapseFlow({ onClose, onCoach }: { onClose: () => void;
               </label>
               <Chips items={PLACES.map((p) => ({ id: p, label: p }))} value={place} onChange={setPlace} multi={false} />
               <Btn variant="primary block" onClick={next} disabled={triggers.length === 0}>
-                Next →
+                {triggers.length === 0 ? 'Pick at least one trigger' : 'Next →'}
               </Btn>
             </>
           )}
@@ -141,7 +146,7 @@ export default function RelapseFlow({ onClose, onCoach }: { onClose: () => void;
               <h2>How were you feeling right before?</h2>
               <Chips items={EMOTIONS} value={emotions} onChange={setEmotions} />
               <Btn variant="primary block" onClick={next} disabled={emotions.length === 0}>
-                Next →
+                {emotions.length === 0 ? 'Pick at least one feeling' : 'Next →'}
               </Btn>
             </>
           )}
@@ -194,7 +199,7 @@ export default function RelapseFlow({ onClose, onCoach }: { onClose: () => void;
                 placeholder='Try an if-then: "If I am in bed with my phone after 11pm, then I will put it across the room."'
               />
               <Btn variant="danger block" onClick={submit} disabled={!plan.trim()}>
-                Reset streak & respawn
+                {plan.trim() ? 'Save and start a new streak' : 'Pick or write a plan first'}
               </Btn>
             </>
           )}

@@ -152,5 +152,7 @@ export function sanitizeState(raw: unknown, base: AppState): AppState {
     lastAdDay: typeof o.lastAdDay === 'string' && DAY_RE.test(o.lastAdDay) ? o.lastAdDay : null,
     milestonesSeen: arr(o.milestonesSeen, 20)
       .filter((n): n is number => typeof n === 'number' && Number.isInteger(n) && n >= 0 && n <= 100000),
+    // Data from before the tutorial existed belongs to people who already know the app.
+    tutorialSeen: typeof o.tutorialSeen === 'boolean' ? o.tutorialSeen : profile !== null,
   };
 }

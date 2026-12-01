@@ -226,7 +226,7 @@ export default function PanicMode({ onClose, onRelapse, onCoach }: { onClose: ()
       <div className="spread">
         <span className="badge shu">Horny jail</span>
         <Btn variant="ghost sm" onClick={() => (tool === 'menu' || tool === 'won' ? onClose() : setTool('menu'))}>
-          {tool === 'menu' || tool === 'won' ? '✕ Close' : '← Tools'}
+          {tool === 'menu' || tool === 'won' ? '✕ Close' : '← All tools'}
         </Btn>
       </div>
 
@@ -241,8 +241,8 @@ export default function PanicMode({ onClose, onRelapse, onCoach }: { onClose: ()
                 {line}
               </p>
               <div className="strip red">
-                <span className="mono small">Step zero</span>
-                <span>Stand up and walk into a different room. Right now. Then pick a weapon.</span>
+                <span className="small">First</span>
+                <span>Stand up and walk into a different room. Right now. Then pick a tool below.</span>
               </div>
               <div className="plist actions">
                 {TOOLS.map((t, i) => (

@@ -100,7 +100,8 @@ describe('meme copy', () => {
     expect(MOOD_SCALE).toHaveLength(5);
     expect(MOOD_SCALE[0].label).toMatch(/over/i);
     expect(MOOD_SCALE[4].label).toMatch(/so back/i);
-    for (const m of MOOD_SCALE) expect(m.short.length).toBeLessThanOrEqual(6);
+    // labels wrap onto two lines, so it is each word that has to fit
+    for (const m of MOOD_SCALE) for (const w of m.short.split(" ")) expect(w.length).toBeLessThanOrEqual(6);
   });
 
   it('no Japanese characters anywhere in the copy', () => {
